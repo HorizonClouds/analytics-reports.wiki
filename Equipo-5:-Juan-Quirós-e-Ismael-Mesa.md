@@ -112,7 +112,7 @@ Permite recuperar todos los reportes disponibles en el sistema.
 -   **Propósito**: Brindar acceso a todos los reportes generados para su
     análisis y revisión.
 
-### 2. Endpoints para Analíticas**
+### 2. Endpoints para Analíticas
 
 **2.1 Crear una analítica**
 
@@ -331,6 +331,284 @@ Permite recuperar todas las notificaciones disponibles en el sistema.
 -   **Propósito**: Brindar acceso a todas las notificaciones generadas
     para su análisis y revisión.
 
+### Características del microservicio
+El microservicio de Notificaciones proporciona la opción de generar
+notificaciones que alerten al usuario de que tiene tareas nuevas. Cuenta
+con un sistema de conteo de notificaciones no leídas para informar al
+usuario.
+
+#### 1. **MongoDB (Base de Datos)**
+
+Al igual que en el microservicio de analíticas y reportes, el
+microservicio de notificiaciones utiliza mongoDB para almacenar los
+datos de las notificaciones generadas. En ella almacenamos datos como un
+correo electrónico, el tipo de notificación o el estado de la misma.
+observar el estado de la notifcación
+
+**MongoDB URI**: `mongodb://localhost:6304/notifications`
+
+#### 2. **Kafka (Mensajería y Notificaciones)**
+
+Al igual que en el otro microservicio, también hemos utilizado kafka.
+Este servicio nos permite conectar este microservicio con otros, de tal
+manera que al ocurrir un evento en otro micorservicio, también tenga un
+impacto en este. Por ejemplo, al crearse un reporte, también se creará
+una notificación asociada a ese reporte.
+
+**Configuración de Kafka:**
+
+-   `kafkaEnabled: true`
+
+-   `kafkaBroker: localhost:9092`
+
+-   `kafkaTopic: logs`
+
+-   `kafkaServiceName: notifications`
+
+Los eventos generados son enviados a un topic específico en Kafka
+llamado "logs", permitiendo la integración con otros microservicios y
+sistemas para procesar y actuar sobre los eventos en tiempo real.
+
+#### 3. **JWT (Autenticación y Autorización)**
+
+El microservicio de notificaciones tambien utiliza JWT para la
+autenticación y autorización, ya que no tendría sentido acceder al
+servicio de notificaciones sin haber iniciado sesión, por ejemplo. Todo
+es exactamente igual que en microservicio de analíticas y reportes.
+
+#### 4. SendGrid (Envío de correos electrónicos)
+
+El servicio `SendGrid` está destinado a enviar correos electrónicos cada
+vez que se crea una nueva notificación. Esto es útil para mantener a los
+usuarios o administradores informados sobre las actividades relevantes
+que ocurren dentro de la aplicación.
+
+**Configuración del Servicio de Correo Electrónico:**
+
+-   `SENDGRID_API_KEY`: Es la clave de API proporcionada por SendGrid,
+    que permite a la aplicación autenticar las solicitudes para enviar
+    correos electrónicos. Se obtiene de las variables de entorno para
+    proteger la clave y evitar exponerla en el código.
+
+-   `FROM_EMAIL`: Es la dirección de correo electrónico que se utilizará
+    como remitente para los correos enviados.
+
+**Propósito:**
+
+El servicio se utiliza para enviar notificaciones automáticas a una
+dirección de correo específica cada vez que se crea una nueva
+notificación dentro del sistema. Esto puede ser útil para:
+
+-   Informar a los administradores sobre la creación de nuevas
+    notificaciones.
+-   Mantener un registro de las acciones realizadas dentro de la
+    aplicación.
+-   Brindar alertas sobre eventos importantes a los usuarios
+    autorizados.
+
+**Cómo Funciona:**
+
+-   Creación de la Notificación: Cada vez que se crea una nueva
+    notificación en el sistema, el servicio de correo electrónico se
+    activa.
+
+-   Envío del Correo: Utilizando la clave de API de SendGrid
+    (SENDGRID_API_KEY), se realiza una solicitud a la API de SendGrid
+    para enviar un correo electrónico desde FROM_EMAIL a la dirección
+    configurada, informando sobre la creación de la notificación.
+
+-   Seguridad y Autenticación: El uso de SENDGRID_API_KEY garantiza que
+    las solicitudes de envío de correo sean seguras y autenticadas,
+    evitando que servicios no autorizados envíen correos a través de la
+    API de SendGrid.
+
+**Beneficios:**
+
+- Automatización: Cada vez que se genera una nueva notificación, se envía
+automáticamente un correo de alerta sin intervención manual. 
+- Seguridad: El uso de la clave de API de SendGrid garantiza que solo las solicitudes
+legítimas y autorizadas puedan enviar correos electrónicos. 
+- Registro: Los correos electrónicos actúan como un registro de las notificaciones
+enviadas, lo que facilita la trazabilidad de las acciones.
+
+# Justificación de Requisitos
+Se marcará con **A** los requisitos que cumpla el microservicio Analytics-Reports y con
+**N** los que cumpla el de Notifications
+## Requisitos Básicos
+### 1. API REST con Métodos HTTP Estándar y Manejo de Errores Personalizados (A, N)
+Ambos microservicios ofrecen una API RESTful que emplea los métodos HTTP
+estándar: **GET**, **POST**, **PUT** y **DELETE** para interactuar con
+los recursos, como las analíticas, los reportes y las notificaciones.
+Estos métodos están diseñados para permitir realizar las operaciones
+básicas de CRUD (Crear, Leer, Actualizar, Eliminar) de forma eficiente y
+clara.
+
+Además, la API incluye un manejo robusto de errores utilizando códigos
+de estado HTTP específicos y errores personalizados, lo que facilita la
+identificación de problemas y mejora la experiencia del usuario.
+
+**Ejemplo de método:**
+- **GET**: Este método se utiliza para obtener información de los
+    recursos. En el caso del microservicio de **Analytics-Reports**, el
+    endpoint `GET /v1/analytics/{id}` permite recuperar los detalles de
+    una analítica específica, y `GET /v1/analytics` devuelve todas las
+    analíticas disponibles.
+**Ejemplos de código de estado y manejo de errores:**
+-   **200 OK**: Este código se devuelve cuando una solicitud se procesa
+    correctamente. Ejemplo: al recuperar una analítica existente o una
+    lista de analíticas, como en `GET /v1/analytics`.
+-   **404 Not Found**: Se utiliza cuando no se encuentra el recurso
+    solicitado. Si se hace una solicitud a `GET /v1/analytics/{id}` con
+    un ID no válido o inexistente, el servicio devolverá un error
+    `NotFoundError`.
+### 2. Mecanismo de autenticación (A, N)
+Ambos microservicios utilizan JWT (JSON Web Tokens) para verificar la identidad
+del usuario y aplicar restricciones. Esto permite un control granular del acceso 
+a la API, garantizando la seguridad.
+
+### 3. Frontend para realizar todas las operaciones de la API (A, N)
+El frontend es la interfaz visible que permite a los usuarios
+interactuar con la API. Es lo más intuitiva posible, de modo que no se requiera
+un alto nivel de conocimiento por parte del usuario.
+
+### 4. Despliegue accesible desde la nube ()
+
+### 5. API accesible con versionado (A, N)
+
+El versionado en la API asegura la compatibilidad a lo largo del tiempo
+y permite implementar cambios sin afectar a usuarios de versiones
+anteriores.En este proyecto, la API está versionada usando un esquema
+basado en el prefijo de la ruta, asegurando que los clientes puedan
+consumir recursos de manera predecible.
+
+**Ejemplo:**
+- El archivo de rutas `analyticRoute.js` y `reportRoute.js` en el
+        microservicio analytics-Reports o el `notificationRoute.js` en
+        el microservicio de notifications implementan el versionado
+        explícitamente.
+
+### 6. Documentación de operaciones API (petición y respuesta) (A, N)
+
+La documentación de operaciones de la API es crucial para que los
+desarrolladores puedan entender y consumir los recursos del sistema de
+manera correcta. En este proyecto, la documentación describe las
+peticiones y respuestas de los endpoints del microservicio de
+analytics-reports y notifications. Se detallan los tipos de datos que
+los usuarios deben enviar y esperar recibir, y se definen las respuestas
+de error adecuadas.
+**Ejemplo:**
+-   El archivo `analyticValidator.js` y `reportValidator.js` definen
+        las reglas de validación para los datos de analíticas y
+        reportes, asegurando que las peticiones sean correctas antes de
+        procesarlas.
+
+### 7. Persistencia con MongoDB o NoSQL (A, N)
+
+La persistencia en una base de datos NoSQL, como MongoDB, permite
+almacenar y recuperar los datos de manera eficiente. En este proyecto,
+MongoDB se usa como la base de datos para persistir reportes y
+analíticas asociadas a los usuarios. A continuación se detallan las
+evidencias de cómo se implementa la persistencia utilizando MongoDB.
+**Ejemplo:**
+-   En el archivo `connection.js` se gestiona la conexión a MongoDB.
+        Se incluye la opción de conectarse a una base de datos en
+        memoria durante las pruebas, lo que permite realizar pruebas
+        unitarias sin necesidad de depender de una base de datos
+        persistente.
+
+### 8. Validación pre-guardado en DB (ej. mongoose) (A)
+
+La validación pre-guardado en la base de datos es una práctica crucial
+para asegurar que los datos cumplen con ciertos requisitos antes de ser
+persistidos. Se utiliza Mongoose, una librería de modelado de objetos
+para MongoDB, que permite implementar validaciones directamente sobre
+los esquemas de datos. Esto asegura que los datos sean correctos y
+consistentes antes de ser guardados en la base de datos.
+**Ejemplo:**
+-   El archivo `reportModel.js` define el esquema de los reportes en
+        MongoDB utilizando Mongoose. El esquema incluye validaciones
+        para los campos como `userId`, `type`, `resourceId` y `reason`.
+        Esto asegura que los datos almacenados en la base de datos
+        cumplan con los requisitos esperados.
+
+### 9. Código fuente en GitHub usando GitHub Flow (A, N)
+
+### 10. Imagen Docker del proyecto (**A, N**)
+
+Para este requisito, se ha utilizado Docker para empaquetar el
+microservicio de reportes y analíticas en una imagen contenedora. Docker
+permite crear un entorno aislado donde la aplicación puede ejecutarse
+sin depender de la infraestructura subyacente, lo que facilita la
+distribución y ejecución en diferentes entornos. La imagen Docker se
+construye a partir del archivo `Dockerfile`, y luego se sube a un
+repositorio (Docker Hub) mediante GitHub Actions, como se especifica en
+el archivo `docker.yml`.
+
+### **11. Pruebas (positivas y negativas) funciones backend. (A, N)**
+
+Para cumplir con este requisito, se ha implementado un conjunto completo
+de pruebas automatizadas que cubren tanto los casos de uso positivos
+como negativos para las funciones del backend. Estas pruebas aseguran
+que las funcionalidades del sistema respondan correctamente ante
+entradas válidas (pruebas positivas) y manejan adecuadamente los errores
+y condiciones inválidas (pruebas negativas).
+
+Durante estas pruebas, se comprueban los componentes internos, es decir,
+no se accede a la base de datos para obtener los resultados. Por ello,
+se utilizan Mocks para simular el comportamiento.
+
+**Ejemplos de pruebas creadas para funciones del backend:**
+
+**Gestión de reportes:**
+
+-   **Pruebas Positivas:** Se garantiza que los reportes se creen
+    correctamente, que los reportes puedan ser obtenidos por su ID, y
+    que se devuelvan las respuestas correctas con el formato esperado.
+
+-   **Pruebas Negativas:** Se verifica que, si se intenta crear un
+    reporte con datos inválidos o si se intenta acceder a un reporte
+    inexistente, el sistema devuelva un código de error apropiado (400,
+    404, etc.).
+
+### 12. Pruebas de integración con la base de datos (A, N)
+
+Se ha implementado un conjunto robusto de pruebas de integración para
+garantizar la correcta interacción entre el backend y la base de datos.
+Para ello, se ha utilizado MongoDB Memory Server, que proporciona un
+entorno de base de datos MongoDB en memoria, ideal para realizar pruebas
+sin afectar una base de datos real. Estas pruebas cubren los escenarios
+de creación, lectura, actualización y eliminación de reportes y
+analíticas, asegurando que la integración con la base de datos sea
+correcta.
+
+**Ejemplo:**
+-   En `report.test.js` se validan pruebas como, por ejemplo, que un
+    reporte se agrega correctamente a la base de datos cuando se envía
+    una solicitud POST con datos válidos. También se prueban la
+    obtención, actualización y eliminación de reportes para asegurar que
+    estas operaciones interactúan correctamente con la base de datos.
+
+## Requisitos Avanzados
+### 1. Implementar un frontend con rutas y navegación
+Se ha implementado un frontend que gestiona las diferentes rutas de cada microservicio,
+de manera que se cree una interfaz de usuario intuitiva y por la que se puede navegar para
+acceder a las diferentes funciones que ofrece nuestro microservicio.
+
+### 2. Implementar pruebas en la interfaz de usuario
+
+### 3. Implementar un mecanismo de autenticación basado en JWT o equivalente
+Como se ha comentado anteriormente, se ha utilizado JWT como mecanismo de autenticación y autorización.
+Esta herramienta nos permite restringir el uso de ciertas funciones para aquellos usuarios que no cumplan
+determinados requisitos.
+
+### 4. Implementar mecanismos de gestión de la capacidad como throttling o feature toggles
+En el microservicio de notificaciones se ha implementado un throttling para gestionar la saturación del servidor.
+Con este mecanismo, definido en el archivo `throttleManager`, podemos hacer saltar un error que mostrará 
+"Too many requests. Please try again later" si se intenta hacer una llamada antes del tiempo de espera.
+
+### 5. Consumir alguna API externa a través del backend o algún otro tipo de almacenamiento de datos en cloud como Amazon S3
+Se ha utilizado SendGrid en el microservicio de notificaciones para enviar un correo electrónico cuando se cree una notificación.
+De esta manera, conseguimos automatizar este proceso y se enviará un correo cada vez que se cree una notificación.
 
 
 
