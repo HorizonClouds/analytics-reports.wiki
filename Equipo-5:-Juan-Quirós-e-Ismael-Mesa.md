@@ -7,7 +7,7 @@ Equipos:
 - Equipo 5: Ismael Mesa Zyout y Juan Quirós Portillo
 
 # Nivel de acabado
-
+El objetivo principal es aspirar a la máxima nota posible. A priori, por los requisitos que cumplen nuestros microservicios, creemos que el nivel de acabado más acertado es el 9. El 10 se escapa un poco de nuestros conocimientos.
 
 # Descripción de la aplicación
 Horizon Clouds es un ecosistema social diseñado para optimizar la experiencia de planificación, interacción y descubrimiento de viajes. Con un enfoque modular y basado en microservicios, permite a los usuarios gestionar sus perfiles, compartir itinerarios personalizados, conectarse con amigos y explorar publicaciones y recomendaciones en tiempo real.
@@ -622,6 +622,9 @@ Se ha hecho uso de un Api Gateway con throttling, para gestionar el colapso, y J
 Se ha utilizado Kafka como sistema de comunicación asíncrono.
 ### - Tener el API REST documentado con swagger (OpenAPI).
 
+# Rendimiento de esfuerzo
 
+El enlace al clockify del proyecto es el siguiente:
+https://app.clockify.me/shared/677dfb67060a2a4e14186ff2
 
 
