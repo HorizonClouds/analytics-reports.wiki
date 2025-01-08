@@ -1,7 +1,7 @@
 Equipos:
 
-- Equipo 1: Alex García Lanero y José
-- Equipo 2:
+- Equipo 1: Alex García Lanero y José Antonio Medina García
+- Equipo 2: Antonio Cabrero García y Luis Alfonso de Alarcón Roldán
 - Equipo 3: Manuel Otero Barbasán y Claudia Teresa Heredia Ceballos
 - Equipo 4: Javier Fernández Castillo y Marta Pineda Gisbert
 - Equipo 5: Ismael Mesa Zyout y Juan Quirós Portillo
@@ -634,5 +634,8 @@ Se ha utilizado Kafka como sistema de comunicación asíncrono.
 
 El enlace al clockify del proyecto es el siguiente:
 https://app.clockify.me/shared/677dfb67060a2a4e14186ff2
+
+# Vídeo de demostración
+
 
 
