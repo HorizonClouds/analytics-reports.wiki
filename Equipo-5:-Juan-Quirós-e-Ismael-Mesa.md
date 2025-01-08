@@ -533,6 +533,9 @@ consistentes antes de ser guardados en la base de datos.
 
 ### 9. Código fuente en GitHub usando GitHub Flow (A, N)
 
+Todo el código del proyecto está subido a GitHub y se ha seguido Github flow.
+Además, se ha hecho uso de Github Actions para compilar código y probar los test.
+
 ### 10. Imagen Docker del proyecto (**A, N**)
 
 Para este requisito, se ha utilizado Docker para empaquetar el
