@@ -434,7 +434,7 @@ enviadas, lo que facilita la trazabilidad de las acciones.
 # Justificación de Requisitos
 Se marcará con **A** los requisitos que cumpla el microservicio Analytics-Reports y con
 **N** los que cumpla el de Notifications
-## Requisitos Básicos
+## Requisitos de microservicio básicos
 ### 1. API REST con Métodos HTTP Estándar y Manejo de Errores Personalizados (A, N)
 Ambos microservicios ofrecen una API RESTful que emplea los métodos HTTP
 estándar: **GET**, **POST**, **PUT** y **DELETE** para interactuar con
@@ -588,7 +588,7 @@ correcta.
     obtención, actualización y eliminación de reportes para asegurar que
     estas operaciones interactúan correctamente con la base de datos.
 
-## Requisitos Avanzados
+## Requisitos de microservicio avanzados
 ### 1. Implementar un frontend con rutas y navegación
 Se ha implementado un frontend que gestiona las diferentes rutas de cada microservicio,
 de manera que se cree una interfaz de usuario intuitiva y por la que se puede navegar para
@@ -609,6 +609,15 @@ Con este mecanismo, definido en el archivo `throttleManager`, podemos hacer salt
 ### 5. Consumir alguna API externa a través del backend o algún otro tipo de almacenamiento de datos en cloud como Amazon S3
 Se ha utilizado SendGrid en el microservicio de notificaciones para enviar un correo electrónico cuando se cree una notificación.
 De esta manera, conseguimos automatizar este proceso y se enviará un correo cada vez que se cree una notificación.
+
+## Requisitos de aplicación avanzados
+### - Tener un frontend común que integre los frontends de cada uno de los microservicios
+Se ha creado un frontend común que integra todos los microservicios, de manera que se pueda navegar entre microservicios desde una misma interfaz de usuario.
+### - Hacer uso de un API Gateway con funcionalidad avanzada como un mecanismo de throttling o de autenticación.
+Se ha hecho uso de un Api Gateway con throttling, para gestionar el colapso, y JWT para la autenticación.
+### - Hacer uso de un sistema de comunicación asíncrono mediante un sistema de cola de mensajes para todos los microservicios
+Se ha utilizado Kafka como sistema de comunicación asíncrono.
+### Tener el API REST documentado con swagger (OpenAPI).
 
 
 
