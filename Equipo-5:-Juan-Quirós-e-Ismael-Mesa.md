@@ -1,6 +1,6 @@
 Equipos:
 
-- Equipo 1:
+- Equipo 1: Alex García Lanero y José
 - Equipo 2:
 - Equipo 3: Manuel Otero Barbasán y Claudia Teresa Heredia Ceballos
 - Equipo 4: Javier Fernández Castillo y Marta Pineda Gisbert
@@ -23,6 +23,14 @@ Los principales componentes de la aplicación incluyen:
 **Equipo 4. Feeds y chat entre usuarios** Un sistema dinámico de recomendaciones que muestra contenido relevante como publicaciones e itinerarios, utilizando algoritmos basados en preferencias. Además permite la interacción entre usuarios a través de un chat privado.
 
 **Equipo 5. Análisis de Interacciones, Reportes y Notificaciones** Proporciona estadísticas sobre los usuario. Permite realizar reportes sobre a otros usuarios y tener una bandeja de notificaciones.
+
+
+# Diagrama de arquitectura
+![401153498-8e051b79-3397-44a2-9c66-e87f5c73fa5e](https://github.com/user-attachments/assets/a7f22f44-c3a4-472d-a67c-d8c99b59e78e)
+
+# Customer Agreement
+El Customer Agreement está accesible en este link:
+https://github.com/HorizonClouds/horizon-infrastructure/wiki/Customer-Agreement-Horizon
 
 # Descripción de las APIs Rest del equipo 5
 ## Analytics-Reports
