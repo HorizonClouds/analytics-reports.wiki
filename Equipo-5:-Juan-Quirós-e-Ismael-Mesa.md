@@ -617,7 +617,7 @@ Se ha creado un frontend común que integra todos los microservicios, de manera 
 Se ha hecho uso de un Api Gateway con throttling, para gestionar el colapso, y JWT para la autenticación.
 ### - Hacer uso de un sistema de comunicación asíncrono mediante un sistema de cola de mensajes para todos los microservicios
 Se ha utilizado Kafka como sistema de comunicación asíncrono.
-### Tener el API REST documentado con swagger (OpenAPI).
+### - Tener el API REST documentado con swagger (OpenAPI).
 
 
 
