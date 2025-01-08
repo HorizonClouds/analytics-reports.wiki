@@ -24,6 +24,10 @@ Los principales componentes de la aplicación incluyen:
 
 **Equipo 5. Análisis de Interacciones, Reportes y Notificaciones** Proporciona estadísticas sobre los usuario. Permite realizar reportes sobre a otros usuarios y tener una bandeja de notificaciones.
 
+# Descomposición de microservicios
+![Captura de pantalla 2025-01-08 175319](https://github.com/user-attachments/assets/eb27544a-4f65-45b3-b7a8-c187dd9deec6)
+
+
 
 # Diagrama de arquitectura
 ![401153498-8e051b79-3397-44a2-9c66-e87f5c73fa5e](https://github.com/user-attachments/assets/a7f22f44-c3a4-472d-a67c-d8c99b59e78e)
